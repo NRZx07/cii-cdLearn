@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout the code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up Node.js (used for linting the game script)
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 3. Install a linter to check the JavaScript for mistakes
+      - name: Install ESLint
+        run: npm install -g eslint
+
+      # 4. Run the linter on the game script
+      - name: Lint JavaScript
+        run: eslint script.js
+
+      # 5. Verify the game files exist
+      - name: Verify game files exist
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js
+
+      # 6. Basic sanity check: make sure the HTML references the script
+      - name: Sanity check HTML references script
+        run: grep -q 'script.js' index.html
