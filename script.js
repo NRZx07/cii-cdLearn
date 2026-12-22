@@ -31,6 +31,7 @@ let lastMoveTime = 0;
 
 function initGame() {
   state = createInitialState();
+  // Ensure food is placed immediately
   state = placeFood(state);
   scoreEl.textContent = '0';
   overlay.classList.add('hidden');
@@ -70,9 +71,11 @@ function draw(state) {
   ctx.fillStyle = '#020617';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Draw food
-  ctx.fillStyle = '#f87171';
-  ctx.fillRect(state.food.x, state.food.y, GRID - 2, GRID - 2);
+  // Draw food safely
+  if (state.food) {
+    ctx.fillStyle = '#f87171';
+    ctx.fillRect(state.food.x, state.food.y, GRID - 2, GRID - 2);
+  }
 
   // Draw snake
   state.snake.forEach((part, index) => {
