@@ -66,12 +66,13 @@ export function moveSnake(state) {
 
   const newSnake = [head, ...state.snake];
 
-  // Eat food
-  if (head.x === state.food.x && head.y === state.food.y) {
+  // Eat food (null-safe)
+  if (state.food && head.x === state.food.x && head.y === state.food.y) {
     return {
       ...state,
       snake: newSnake,
       score: state.score + 10,
+      food: null // trigger logic to place new food in the loop
     };
   }
 
@@ -79,15 +80,17 @@ export function moveSnake(state) {
   return { ...state, snake: newSnake };
 }
 
-export function changeDirection(state, nextDx, nextDy) {
-  const goingLeft = state.dx === -GRID;
-  const goingRight = state.dx === GRID;
-  const goingUp = state.dy === -GRID;
-  const goingDown = state.dy === GRID;
+export function changeDirection(state, nextDxMultiplier, nextDyMultiplier) {
+  const nextDx = nextDxMultiplier * GRID;
+  const nextDy = nextDyMultiplier * GRID;
 
-  if (nextDx > 0 && !goingRight) return { ...state, dx: GRID, dy: 0 };
-  if (nextDx < 0 && !goingLeft) return { ...state, dx: -GRID, dy: 0 };
-  if (nextDy > 0 && !goingDown) return { ...state, dx: 0, dy: GRID };
-  if (nextDy < 0 && !goingUp) return { ...state, dx: 0, dy: -GRID };
-  return state;
+  // Prevent 180-degree turns
+  const isOppositeX = nextDx !== 0 && state.dx === -nextDx;
+  const isOppositeY = nextDy !== 0 && state.dy === -nextDy;
+
+  if (isOppositeX || isOppositeY) {
+    return state;
+  }
+
+  return { ...state, dx: nextDx, dy: nextDy };
 }

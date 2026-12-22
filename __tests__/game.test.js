@@ -44,13 +44,16 @@ describe('moveSnake', () => {
   });
 
   test('grows the snake and increases score when eating food', () => {
+    const initialState = createInitialState();
     const state = {
-      ...createInitialState(),
-      food: { x: state.snake[0].x + 20, y: state.snake[0].y },
+      ...initialState,
+      food: { x: initialState.snake[0].x + 20, y: initialState.snake[0].y },
+      dx: 20,
+      dy: 0,
     };
     const next = moveSnake(state);
-    expect(next.score).toBe(state.score + 10);
-    expect(next.snake).toHaveLength(state.snake.length + 1);
+    expect(next.score).toBe(10); // Starts at 0
+    expect(next.snake).toHaveLength(initialState.snake.length + 1);
   });
 
   test('does not grow when not eating food', () => {
