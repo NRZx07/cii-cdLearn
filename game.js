@@ -1,8 +1,5 @@
 /**
  * Snake game core logic.
- *
- * Pure functions — no DOM, no canvas. Easy to unit test.
- * The browser glue lives in script.js.
  */
 
 const GRID = 20;
@@ -22,26 +19,25 @@ export function createInitialState() {
       { x: startX - GRID, y: startY },
       { x: startX - 2 * GRID, y: startY },
     ],
-    food: null,
+    food: { x: startX + (GRID * 2), y: startY }, // Start with food already placed
     gameOver: false,
     paused: false,
   };
 }
 
 export function placeFood(state) {
-  const food = {
-    x: Math.floor(Math.random() * TILE_COUNT) * GRID,
-    y: Math.floor(Math.random() * TILE_COUNT) * GRID,
-  };
+  let newFood;
+  while (true) {
+    newFood = {
+      x: Math.floor(Math.random() * TILE_COUNT) * GRID,
+      y: Math.floor(Math.random() * TILE_COUNT) * GRID,
+    };
 
-  // Make sure food doesn't spawn on the snake
-  for (const part of state.snake) {
-    if (part.x === food.x && part.y === food.y) {
-      return placeFood(state);
-    }
+    // Make sure food doesn't spawn on the snake
+    const onSnake = state.snake.some(part => part.x === newFood.x && part.y === newFood.y);
+    if (!onSnake) break;
   }
-
-  return { ...state, food };
+  return { ...state, food: newFood };
 }
 
 export function moveSnake(state) {
@@ -64,15 +60,16 @@ export function moveSnake(state) {
     }
   }
 
+  const eatsFood = state.food && head.x === state.food.x && head.y === state.food.y;
   const newSnake = [head, ...state.snake];
 
-  // Eat food (null-safe)
-  if (state.food && head.x === state.food.x && head.y === state.food.y) {
+  if (eatsFood) {
+    // Return with updated score, but keep food null for the loop to place a new one
     return {
       ...state,
       snake: newSnake,
       score: state.score + 10,
-      food: null // trigger logic to place new food in the loop
+      food: null
     };
   }
 
@@ -84,13 +81,10 @@ export function changeDirection(state, nextDxMultiplier, nextDyMultiplier) {
   const nextDx = nextDxMultiplier * GRID;
   const nextDy = nextDyMultiplier * GRID;
 
-  // Prevent 180-degree turns
   const isOppositeX = nextDx !== 0 && state.dx === -nextDx;
   const isOppositeY = nextDy !== 0 && state.dy === -nextDy;
 
-  if (isOppositeX || isOppositeY) {
-    return state;
-  }
+  if (isOppositeX || isOppositeY) return state;
 
   return { ...state, dx: nextDx, dy: nextDy };
 }

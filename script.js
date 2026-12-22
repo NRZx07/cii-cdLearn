@@ -57,6 +57,11 @@ function gameLoop(currentTime) {
   }
 
   state = moveSnake(state);
+
+  if (state.food === null) {
+    state = placeFood(state);
+  }
+
   draw(state);
   lastMoveTime = currentTime;
 }
