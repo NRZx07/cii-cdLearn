@@ -3,6 +3,6 @@ export default {
   roots: ['<rootDir>/__tests__'],
   testMatch: ['**/*.test.js'],
   transform: {
-    '^.+\\.m?js$': ['babel-jest', { configFile: './babel.config.js' }],
+    '^.+\\.m?js$': ['babel-jest', { configFile: './babel.config.cjs' }],
   },
 };
